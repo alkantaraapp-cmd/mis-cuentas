@@ -53,7 +53,8 @@
   .item .m { font-weight:600; }
   .item.done { background:#f6f6f6; }
   .item.done .c, .item.done .m, .item.done .s { text-decoration:line-through; color:#9ca3af; }
-  .del { background:none; color:#9ca3af; padding:6px 8px; font-size:18px; }
+  .del, .edit { background:none; color:#9ca3af; padding:6px 8px; font-size:18px; }
+  .edit { color:var(--accent); font-size:17px; }
   .empty { padding:14px 12px; color:var(--muted); font-size:14px; }
   .fab { position:fixed; right:18px; bottom:calc(18px + env(safe-area-inset-bottom)); width:58px; height:58px; border-radius:50%; background:var(--accent); color:#fff; font-size:30px; line-height:1; box-shadow:0 6px 18px rgba(0,0,0,.2); }
   .sheet { position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; align-items:flex-end; justify-content:center; z-index:10; }
@@ -133,7 +134,7 @@
 <!-- Formulario para agregar -->
 <div class="sheet" id="vAdd">
   <form class="box" id="fAdd">
-    <h1 style="text-align:left;margin-top:0">Agregar</h1>
+    <h1 style="text-align:left;margin-top:0" id="aTit">Agregar</h1>
     <div class="seg" role="group" aria-label="Tipo">
       <button type="button" data-tipo="Ingreso">Ingreso</button>
       <button type="button" data-tipo="Cuenta por pagar" class="on">Cuenta por pagar</button>
@@ -160,7 +161,7 @@
   const $ = id => document.getElementById(id);
   const LS_URL = 'mc_url', SS_KEY = 'mc_clave', SS_MES = 'mc_mes';
   const NOMBRES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-  let items = [], meses = [], tipoNuevo = 'Cuenta por pagar';
+  let items = [], meses = [], tipoNuevo = 'Cuenta por pagar', editId = null;
 
   const store = {
     get(k, s) { try { return (s ? sessionStorage : localStorage).getItem(k); } catch (e) { return null; } },
@@ -212,6 +213,7 @@
         <input type="checkbox" ${i.hecho ? 'checked' : ''} aria-label="Hecho">
         <div class="txt"><div class="c">${esc(i.concepto)}</div><div class="s">${i.fecha ? esc(new Date(i.fecha + 'T12:00').toLocaleDateString('es-DO', { day: 'numeric', month: 'short' })) : ''}${i.nota ? ' · ' + esc(i.nota) : ''}</div></div>
         <div class="m num">${fmt(i.monto)}</div>
+        <button class="edit" aria-label="Editar">✎</button>
         <button class="del" aria-label="Borrar">×</button></div>`;
     const orden = (a, b) => (a.fecha || '').localeCompare(b.fecha || '');
     $('lstIng').innerHTML = ing.length ? ing.sort(orden).map(fila).join('') : '<div class="empty">Nada anotado este mes.</div>';
@@ -271,11 +273,21 @@
   });
 
   // ---- Agregar ----
-  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-    tipoNuevo = b.dataset.tipo; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
-  }));
+  const ponerTipo = t => { tipoNuevo = t; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x.dataset.tipo === t)); };
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => ponerTipo(b.dataset.tipo)));
+
+  // ---- Editar ----
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.edit'); if (!b) return;
+    const it = items.find(i => i.id === b.closest('.item').dataset.id); if (!it) return;
+    editId = it.id; $('aTit').textContent = 'Editar'; $('aErr').textContent = '';
+    ponerTipo(it.tipo);
+    $('aCon').value = it.concepto; $('aMon').value = it.monto; $('aFec').value = it.fecha || ''; $('aNota').value = it.nota || '';
+    llenarMeses($('aMes'), it.mes);
+    $('vAdd').classList.add('on'); setTimeout(() => { $('aMon').focus(); $('aMon').select(); }, 50);
+  });
   $('bAdd').addEventListener('click', () => {
-    $('fAdd').reset(); $('aErr').textContent = '';
+    $('fAdd').reset(); $('aErr').textContent = ''; editId = null; $('aTit').textContent = 'Agregar';
     llenarMeses($('aMes'), $('mes').value);
     $('vAdd').classList.add('on'); setTimeout(() => $('aCon').focus(), 50);
   });
@@ -286,7 +298,9 @@
     e.preventDefault();
     const item = { mes: $('aMes').value, fecha: $('aFec').value, tipo: tipoNuevo, concepto: $('aCon').value.trim(), monto: Number($('aMon').value), nota: $('aNota').value.trim(), hecho: false };
     $('aBtn').disabled = true; $('aErr').textContent = '';
-    try { const j = await api({ accion: 'agregar', item }); items.push(j.item); $('mes').value = item.mes; render(); $('vAdd').classList.remove('on'); $('status').textContent = 'Guardado'; }
+    try {
+      if (editId) { delete item.hecho; const j = await api({ accion: 'actualizar', id: editId, cambios: item }); items = items.map(i => i.id === editId ? j.item : i); editId = null; }
+      else { const j = await api({ accion: 'agregar', item }); items.push(j.item); } $('mes').value = item.mes; render(); $('vAdd').classList.remove('on'); $('status').textContent = 'Guardado'; }
     catch (err) { $('aErr').textContent = err.message; }
     finally { $('aBtn').disabled = false; }
   });
