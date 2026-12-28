@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2330">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis cuentas">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
+<title>Mis cuentas</title>
+<style>
+  :root { --ink:#1d2330; --muted:#6b7280; --line:#e5e7eb; --bg:#f7f5f0; --card:#fff; --accent:#1f5f8b; --neg:#b42318; --pos:#1a7f4b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width:640px; margin:0 auto; padding:16px 14px calc(90px + env(safe-area-inset-bottom)); }
+  h1 { font-size:20px; margin:4px 0 12px; }
+  .center { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px 20px; width:100%; max-width:380px; }
+  .box h1 { text-align:center; }
+  .box p { color:var(--muted); font-size:14px; margin:0 0 16px; text-align:center; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  input, select, textarea { width:100%; font:inherit; font-size:16px; padding:11px 12px; border:1px solid #cfd4dc; border-radius:9px; background:#fff; color:var(--ink); }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--accent); border-color:transparent; }
+  button { font:inherit; font-size:15px; font-weight:600; border:0; border-radius:9px; padding:12px 14px; cursor:pointer; }
+  .primary { background:var(--accent); color:#fff; width:100%; margin-top:16px; }
+  .ghost { background:none; color:var(--accent); padding:8px 6px; }
+  .err { color:var(--neg); font-size:13px; min-height:18px; margin-top:10px; text-align:center; }
+  .top { display:flex; gap:8px; align-items:center; }
+  .top select { flex:1; font-weight:600; }
+  .icon { background:#ece9e2; color:var(--ink); padding:10px 12px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:11px; padding:10px 12px; }
+  .kpi .k { font-size:12px; color:var(--muted); }
+  .kpi .v { font-size:18px; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .kpi.big { grid-column:1 / -1; }
+  .kpi.big.neg { background:#fde8e8; border-color:#f5c2c2; } .kpi.big.neg .v { color:var(--neg); }
+  .kpi.big.pos { background:#e6f4ea; border-color:#bfe3cb; } .kpi.big.pos .v { color:var(--pos); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:11px; margin:12px 0; overflow:hidden; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0; padding:10px 12px; background:#fafafa; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; }
+  .det { display:flex; justify-content:space-between; padding:8px 12px; border-bottom:1px solid #f2f2f2; font-size:14px; }
+  .det:last-child { border-bottom:0; }
+  .num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid #f2f2f2; }
+  .item:last-child { border-bottom:0; }
+  .item input[type=checkbox] { width:22px; height:22px; flex:none; accent-color:var(--accent); }
+  .item .txt { flex:1; min-width:0; }
+  .item .c { font-size:15px; overflow:hidden; text-overflow:ellipsis; }
+  .item .s { font-size:12px; color:var(--muted); }
+  .item .m { font-weight:600; }
+  .item.done { background:#f6f6f6; }
+  .item.done .c, .item.done .m, .item.done .s { text-decoration:line-through; color:#9ca3af; }
+  .del { background:none; color:#9ca3af; padding:6px 8px; font-size:18px; }
+  .empty { padding:14px 12px; color:var(--muted); font-size:14px; }
+  .fab { position:fixed; right:18px; bottom:calc(18px + env(safe-area-inset-bottom)); width:58px; height:58px; border-radius:50%; background:var(--accent); color:#fff; font-size:30px; line-height:1; box-shadow:0 6px 18px rgba(0,0,0,.2); }
+  .sheet { position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; align-items:flex-end; justify-content:center; z-index:10; }
+  .sheet.on { display:flex; }
+  .sheet .box { max-width:640px; border-radius:16px 16px 0 0; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
+  .seg { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .seg button { background:#ece9e2; color:var(--ink); }
+  .seg button.on { background:var(--ink); color:#fff; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .status { font-size:12px; color:var(--muted); text-align:center; margin-top:8px; min-height:16px; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<!-- Configuración (una sola vez) -->
+<div id="vSetup" class="center hidden">
+  <form class="box" id="fSetup">
+    <h1>Conectar con tu hoja</h1>
+    <p>Pega la dirección del puente de Google (termina en <b>/exec</b>). Solo se pide una vez en este teléfono.</p>
+    <label for="sUrl">Dirección del puente</label>
+    <input id="sUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec" required>
+    <button class="primary" type="submit">Guardar</button>
+    <div class="err" id="sErr" role="alert"></div>
+  </form>
+</div>
+
+<!-- Contraseña (cada vez que abres) -->
+<div id="vLock" class="center hidden">
+  <form class="box" id="fLock">
+    <h1>🔒 Mis cuentas</h1>
+    <p>Escribe tu clave para entrar.</p>
+    <input id="lPw" type="password" autocomplete="current-password" placeholder="Clave" aria-label="Clave" required>
+    <button class="primary" type="submit" id="lBtn">Entrar</button>
+    <div class="err" id="lErr" role="alert"></div>
+    <button class="ghost" type="button" id="lReset" style="display:block;margin:8px auto 0">Cambiar la dirección del puente</button>
+  </form>
+</div>
+
+<!-- App -->
+<div id="vApp" class="hidden">
+  <div class="wrap">
+    <h1>Mis cuentas</h1>
+    <div class="top">
+      <select id="mes" aria-label="Mes"></select>
+      <button class="icon" id="bRef" title="Actualizar" aria-label="Actualizar">↻</button>
+      <button class="icon" id="bLock" title="Bloquear" aria-label="Bloquear">🔒</button>
+    </div>
+    <div class="status" id="status"></div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="k">Ingresos del mes</div><div class="v num" id="kIng">–</div></div>
+      <div class="kpi"><div class="k">Cuentas por pagar</div><div class="v num" id="kCta">–</div></div>
+      <div class="kpi"><div class="k">Ya pagado</div><div class="v num" id="kPag">–</div></div>
+      <div class="kpi"><div class="k">Falta por pagar</div><div class="v num" id="kFal">–</div></div>
+      <div class="kpi big" id="kQuedaBox"><div class="k">Te queda (ingresos menos cuentas)</div><div class="v num" id="kQueda">–</div></div>
+    </div>
+
+    <div class="card">
+      <h2><span>Ingresos del mes, en detalle</span></h2>
+      <div id="detIng"></div>
+    </div>
+
+    <div class="card">
+      <h2><span>Ingresos</span><span class="num" id="tIng"></span></h2>
+      <div id="lstIng"></div>
+    </div>
+
+    <div class="card">
+      <h2><span>Cuentas por pagar</span><span class="num" id="tCta"></span></h2>
+      <div id="lstCta"></div>
+    </div>
+  </div>
+  <button class="fab" id="bAdd" aria-label="Agregar">+</button>
+</div>
+
+<!-- Formulario para agregar -->
+<div class="sheet" id="vAdd">
+  <form class="box" id="fAdd">
+    <h1 style="text-align:left;margin-top:0">Agregar</h1>
+    <div class="seg" role="group" aria-label="Tipo">
+      <button type="button" data-tipo="Ingreso">Ingreso</button>
+      <button type="button" data-tipo="Cuenta por pagar" class="on">Cuenta por pagar</button>
+    </div>
+    <label for="aCon">Concepto</label>
+    <input id="aCon" list="conceptos" autocomplete="off" required maxlength="120">
+    <datalist id="conceptos"></datalist>
+    <div class="row2">
+      <div><label for="aMon">Monto</label><input id="aMon" type="number" inputmode="decimal" step="0.01" min="0" required></div>
+      <div><label for="aFec">Fecha</label><input id="aFec" type="date"></div>
+    </div>
+    <label for="aMes">Mes</label>
+    <select id="aMes"></select>
+    <label for="aNota">Nota (opcional)</label>
+    <input id="aNota" maxlength="300">
+    <button class="primary" type="submit" id="aBtn">Guardar</button>
+    <button class="ghost" type="button" id="aCancel" style="display:block;margin:6px auto 0">Cancelar</button>
+    <div class="err" id="aErr" role="alert"></div>
+  </form>
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const LS_URL = 'mc_url', SS_KEY = 'mc_clave', SS_MES = 'mc_mes';
+  const NOMBRES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  let items = [], meses = [], tipoNuevo = 'Cuenta por pagar';
+
+  const store = {
+    get(k, s) { try { return (s ? sessionStorage : localStorage).getItem(k); } catch (e) { return null; } },
+    set(k, v, s) { try { (s ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} },
+    del(k, s) { try { (s ? sessionStorage : localStorage).removeItem(k); } catch (e) {} }
+  };
+  let clave = store.get(SS_KEY, true);   // solo dura mientras la app está abierta
+
+  const fmt = n => (n < 0 ? '-' : '') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const show = v => ['vSetup', 'vLock', 'vApp'].forEach(x => $(x).classList.toggle('hidden', x !== v));
+  const mesDe = iso => { if (!iso) return null; const [y, m] = iso.split('-').map(Number); return NOMBRES[m - 1] + ' ' + y; };
+  const mesActual = () => { const d = new Date(); return NOMBRES[d.getMonth()] + ' ' + d.getFullYear(); };
+
+  async function api(datos) {
+    const url = store.get(LS_URL);
+    const r = await fetch(url, { method: 'POST', body: JSON.stringify(Object.assign({ clave }, datos)), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' });
+    let j;
+    try { j = await r.json(); } catch (e) { throw new Error('El puente no respondió bien. Revisa la dirección.'); }
+    if (!j.ok) throw new Error(j.error || 'Error');
+    return j;
+  }
+
+  function llenarMeses(sel, valor) {
+    sel.innerHTML = meses.map(m => `<option${m === valor ? ' selected' : ''}>${esc(m)}</option>`).join('');
+  }
+
+  function render() {
+    const mes = $('mes').value;
+    const del = items.filter(i => i.mes === mes);
+    const ing = del.filter(i => i.tipo === 'Ingreso');
+    const cta = del.filter(i => i.tipo === 'Cuenta por pagar');
+    const sum = a => a.reduce((s, i) => s + (Number(i.monto) || 0), 0);
+    const tIng = sum(ing), tCta = sum(cta), tPag = sum(cta.filter(i => i.hecho));
+    $('kIng').textContent = fmt(tIng); $('kCta').textContent = fmt(tCta);
+    $('kPag').textContent = fmt(tPag); $('kFal').textContent = fmt(tCta - tPag);
+    const queda = tIng - tCta;
+    $('kQueda').textContent = fmt(queda);
+    $('kQuedaBox').className = 'kpi big ' + (queda < 0 ? 'neg' : 'pos');
+    $('tIng').textContent = fmt(tIng); $('tCta').textContent = fmt(tCta);
+
+    const grupos = {};
+    ing.forEach(i => { grupos[i.concepto] = (grupos[i.concepto] || 0) + (Number(i.monto) || 0); });
+    const det = Object.entries(grupos);
+    if (!det.length) det.push(['Sin ingresos este mes', 0]);
+    $('detIng').innerHTML = det.map(([n, v]) => `<div class="det"><span>${esc(n)}</span><span class="num">${fmt(v)}</span></div>`).join('');
+
+    const fila = i => `<div class="item${i.hecho ? ' done' : ''}" data-id="${esc(i.id)}">
+        <input type="checkbox" ${i.hecho ? 'checked' : ''} aria-label="Hecho">
+        <div class="txt"><div class="c">${esc(i.concepto)}</div><div class="s">${i.fecha ? esc(new Date(i.fecha + 'T12:00').toLocaleDateString('es-DO', { day: 'numeric', month: 'short' })) : ''}${i.nota ? ' · ' + esc(i.nota) : ''}</div></div>
+        <div class="m num">${fmt(i.monto)}</div>
+        <button class="del" aria-label="Borrar">×</button></div>`;
+    const orden = (a, b) => (a.fecha || '').localeCompare(b.fecha || '');
+    $('lstIng').innerHTML = ing.length ? ing.sort(orden).map(fila).join('') : '<div class="empty">Nada anotado este mes.</div>';
+    $('lstCta').innerHTML = cta.length ? cta.sort(orden).map(fila).join('') : '<div class="empty">Nada anotado este mes.</div>';
+
+    const nombres = [...new Set(items.map(i => i.concepto))].sort();
+    $('conceptos').innerHTML = nombres.map(n => `<option value="${esc(n)}">`).join('');
+  }
+
+  async function cargar() {
+    $('status').textContent = 'Cargando…';
+    const j = await api({ accion: 'listar' });
+    items = j.items; meses = j.meses;
+    const elegido = store.get(SS_MES, true);
+    const def = meses.includes(elegido) ? elegido : (meses.includes(mesActual()) ? mesActual() : meses[0]);
+    llenarMeses($('mes'), $('mes').value && meses.includes($('mes').value) ? $('mes').value : def);
+    render();
+    $('status').textContent = 'Al día · ' + new Date().toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // ---- Configuración y clave ----
+  $('fSetup').addEventListener('submit', e => {
+    e.preventDefault();
+    const u = $('sUrl').value.trim();
+    if (!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)) { $('sErr').textContent = 'La dirección debe empezar con https://script.google.com y terminar en /exec.'; return; }
+    store.set(LS_URL, u); show('vLock'); $('lPw').focus();
+  });
+  $('lReset').addEventListener('click', () => { store.del(LS_URL); show('vSetup'); });
+  $('fLock').addEventListener('submit', async e => {
+    e.preventDefault();
+    clave = $('lPw').value; $('lErr').textContent = ''; $('lBtn').disabled = true;
+    try { await cargar(); store.set(SS_KEY, clave, true); $('lPw').value = ''; show('vApp'); }
+    catch (err) { clave = null; $('lErr').textContent = err.message === 'Clave incorrecta' ? 'Clave incorrecta.' : err.message; }
+    finally { $('lBtn').disabled = false; }
+  });
+  $('bLock').addEventListener('click', () => { clave = null; store.del(SS_KEY, true); items = []; show('vLock'); });
+
+  // ---- App ----
+  $('mes').addEventListener('change', () => { store.set(SS_MES, $('mes').value, true); render(); });
+  $('bRef').addEventListener('click', () => cargar().catch(err => $('status').textContent = err.message));
+
+  document.addEventListener('change', async e => {
+    if (!e.target.matches('.item input[type=checkbox]')) return;
+    const row = e.target.closest('.item'), id = row.dataset.id, hecho = e.target.checked;
+    const it = items.find(i => i.id === id); if (!it) return;
+    it.hecho = hecho; row.classList.toggle('done', hecho); render();
+    try { await api({ accion: 'actualizar', id, cambios: { hecho } }); $('status').textContent = 'Guardado'; }
+    catch (err) { it.hecho = !hecho; render(); $('status').textContent = 'No se pudo guardar: ' + err.message; }
+  });
+
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('.del'); if (!b) return;
+    const id = b.closest('.item').dataset.id, it = items.find(i => i.id === id);
+    if (!it || !confirm('¿Borrar "' + it.concepto + '"? También se borra de la hoja.')) return;
+    try { await api({ accion: 'borrar', id }); items = items.filter(i => i.id !== id); render(); $('status').textContent = 'Borrado'; }
+    catch (err) { $('status').textContent = 'No se pudo borrar: ' + err.message; }
+  });
+
+  // ---- Agregar ----
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    tipoNuevo = b.dataset.tipo; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  $('bAdd').addEventListener('click', () => {
+    $('fAdd').reset(); $('aErr').textContent = '';
+    llenarMeses($('aMes'), $('mes').value);
+    $('vAdd').classList.add('on'); setTimeout(() => $('aCon').focus(), 50);
+  });
+  $('aCancel').addEventListener('click', () => $('vAdd').classList.remove('on'));
+  $('vAdd').addEventListener('click', e => { if (e.target === $('vAdd')) $('vAdd').classList.remove('on'); });
+  $('aFec').addEventListener('change', () => { const m = mesDe($('aFec').value); if (m && meses.includes(m)) $('aMes').value = m; });
+  $('fAdd').addEventListener('submit', async e => {
+    e.preventDefault();
+    const item = { mes: $('aMes').value, fecha: $('aFec').value, tipo: tipoNuevo, concepto: $('aCon').value.trim(), monto: Number($('aMon').value), nota: $('aNota').value.trim(), hecho: false };
+    $('aBtn').disabled = true; $('aErr').textContent = '';
+    try { const j = await api({ accion: 'agregar', item }); items.push(j.item); $('mes').value = item.mes; render(); $('vAdd').classList.remove('on'); $('status').textContent = 'Guardado'; }
+    catch (err) { $('aErr').textContent = err.message; }
+    finally { $('aBtn').disabled = false; }
+  });
+
+  // ---- Arranque ----
+  if (!store.get(LS_URL)) show('vSetup');
+  else if (!clave) { show('vLock'); }
+  else cargar().then(() => show('vApp')).catch(() => { clave = null; store.del(SS_KEY, true); show('vLock'); });
+
+  if ('serviceWorker' in navigator) { /* sin caché: tus datos no se guardan en el teléfono */ }
+})();
+</script>
+</body>
+</html>

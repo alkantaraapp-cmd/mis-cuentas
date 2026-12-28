@@ -1,0 +1,11 @@
+{
+  "name": "Mis cuentas",
+  "short_name": "Mis cuentas",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#1d2330",
+  "icons": [
+    { "src": "icono.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
