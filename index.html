@@ -83,6 +83,8 @@
   .fila .d b { color:var(--ink); font-weight:600; }
   .fila .t small { display:block; font-size:11px; color:var(--muted); font-weight:500; text-align:right; }
   .fila.done .t { text-decoration:line-through; color:#9ca3af; }
+  .fila .tt { display:flex; gap:10px; align-items:flex-start; }
+  .chk { width:22px; height:22px; flex:none; margin:1px 0 0; accent-color:var(--accent); }
   .nota { font-size:12.5px; color:var(--muted); padding:4px 2px 10px; line-height:1.45; }
 </style>
 </head>
@@ -365,12 +367,12 @@
       }
     }
     const notas = [];
-    const filas = abajo.filter(f => !vacia(f)).map(f => {
+    const filas = abajo.map((f, k) => [f, h.header + 1 + k]).filter(([f]) => !vacia(f)).map(([f, nFila]) => {
       if (f.slice(1).every(v => v === '' || v === null)) { notas.push(f[0]); return ''; }
       const iMonto = f.findIndex((v, i) => i > 0 && typeof v === 'number');
       const det = f.map((v, i) => (i === 0 || i === iMonto || i === h.check - 1 || v === '' || v === null) ? '' : `<b>${esc(cab[i])}:</b> ${celda(v, dec)}`).filter(Boolean).join('<br>');
       const hecho = h.check && f[h.check - 1] === true;
-      return `<div class="fila${hecho ? ' done' : ''}"><div class="t"><span>${hecho ? '✓ ' : ''}${esc(f[0])}</span>${iMonto > 0 ? `<span><small>${esc(cab[iMonto])}</small>${celda(f[iMonto], dec)}</span>` : ''}</div>${det ? `<div class="d">${det}</div>` : ''}</div>`;
+      return `<div class="fila${hecho ? ' done' : ''}"><div class="t"><span class="tt">${h.check ? `<input type="checkbox" class="chk" data-fila="${nFila}" ${hecho ? 'checked' : ''} aria-label="Pagado">` : ''}<span>${esc(f[0])}</span></span>${iMonto > 0 ? `<span><small>${esc(cab[iMonto])}</small>${celda(f[iMonto], dec)}</span>` : ''}</div>${det ? `<div class="d">${det}</div>` : ''}</div>`;
     }).join('');
     html += `<div class="card"><h2><span>${esc(cab[0] || nombre)}</span></h2>${filas}</div>`;
     html += notas.map(n => `<div class="nota">${esc(n)}</div>`).join('');
@@ -390,6 +392,17 @@
     if (tabActual === t) pintarHoja(t);
   }
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => abrirTab(b.dataset.t)));
+  document.addEventListener('change', async e => {
+    if (!e.target.matches('.chk')) return;
+    const nombre = tabActual, nFila = Number(e.target.dataset.fila), valor = e.target.checked;
+    const h = (hojas || []).find(x => x.nombre === nombre); if (!h) return;
+    const f = h.filas[nFila - 1], monto = f.find((v, i) => i > 0 && typeof v === 'number') || 0;
+    const iPag = h.filas.findIndex(r => r[0] === 'Ya pagado');
+    const ajustar = signo => { f[h.check - 1] = signo > 0; if (iPag >= 0 && typeof h.filas[iPag][1] === 'number') h.filas[iPag][1] = Math.round((h.filas[iPag][1] + signo * monto) * 100) / 100; };
+    ajustar(valor ? 1 : -1); pintarHoja(nombre);
+    try { await api({ accion: 'marcarHoja', hoja: nombre, fila: nFila, valor }); }
+    catch (err) { ajustar(valor ? -1 : 1); pintarHoja(nombre); alert('No se pudo guardar: ' + err.message); }
+  });
 
   // ---- Arranque ----
   if (!store.get(LS_URL)) show('vSetup');
