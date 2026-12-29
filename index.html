@@ -122,6 +122,7 @@
     <div class="card">
       <h2><span>Ingresos</span><span class="num" id="tIng"></span></h2>
       <div id="lstIng"></div>
+      <button class="ghost" type="button" id="bAddIng" style="display:block;margin:4px auto 8px">+ Agregar ingreso</button>
     </div>
 
     <div class="card">
@@ -300,6 +301,7 @@
     llenarMeses($('aMes'), $('mes').value);
     $('vAdd').classList.add('on'); setTimeout(() => $('aCon').focus(), 50);
   });
+  $('bAddIng').addEventListener('click', () => { $('bAdd').click(); ponerTipo('Ingreso'); });
   $('aCancel').addEventListener('click', () => $('vAdd').classList.remove('on'));
   $('vAdd').addEventListener('click', e => { if (e.target === $('vAdd')) $('vAdd').classList.remove('on'); });
   $('aFec').addEventListener('change', () => { const m = mesDe($('aFec').value); if (m && meses.includes(m)) $('aMes').value = m; });
